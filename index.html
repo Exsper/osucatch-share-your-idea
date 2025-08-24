@@ -14,20 +14,14 @@
             <h1>OSU! Catch 谱面绘制工具</h1>
             <p class="description">创建并分享你的osu!catch谱面截图</p>
         </header>
-
+        
         <div class="tool-container">
             <div class="controls">
                 <div class="color-selector">
                     <div class="color-btn red selected" data-color="red">🔴</div>
                     <div class="color-btn white" data-color="white">⚪</div>
                 </div>
-
-                <div class="action-buttons">
-                    <button id="generate-btn">生成谱面</button>
-                    <button id="copy-btn">复制文本</button>
-                    <button id="reset-btn">重置</button>
-                </div>
-
+                
                 <div class="font-selector">
                     <label for="font-select">字体模式: </label>
                     <select id="font-select">
@@ -35,25 +29,32 @@
                         <option value="yahei">Microsoft YaHei (1🔴=4空格)</option>
                     </select>
                 </div>
+                
+                <div class="action-buttons">
+                    <button id="generate-btn">生成谱面</button>
+                    <button id="copy-btn">复制文本</button>
+                    <button id="reset-btn">重置</button>
+                </div>
             </div>
-
+            
             <div class="grid-container">
                 <div class="grid" id="grid">
                     <!-- 网格将通过JavaScript生成 -->
                 </div>
             </div>
-
+            
             <div class="output-container">
                 <h3 class="output-title">谱面输出</h3>
                 <div class="output" id="output">谱面将在这里生成...</div>
             </div>
         </div>
-
+        
         <div class="instructions">
             <h3>使用说明</h3>
             <ul>
                 <li>选择上方的🔴(红果)或⚪(白果)</li>
                 <li>点击网格中的任意位置放置水果</li>
+                <li>选择字体模式以适应不同显示环境</li>
                 <li>点击"生成谱面"按钮生成文本格式的谱面</li>
                 <li>点击"复制文本"按钮复制生成的谱面</li>
                 <li>点击"重置"按钮清除当前谱面</li>
@@ -62,58 +63,58 @@
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function() {
             const grid = document.getElementById('grid');
             const output = document.getElementById('output');
             const generateBtn = document.getElementById('generate-btn');
             const copyBtn = document.getElementById('copy-btn');
             const resetBtn = document.getElementById('reset-btn');
             const colorButtons = document.querySelectorAll('.color-btn');
-
+            
             const rows = 15;
             const cols = 40;
             let selectedColor = 'red';
             let gridData = Array(rows).fill().map(() => Array(cols).fill(' '));
-
+            
             // 初始化网格
             function initializeGrid() {
                 grid.innerHTML = '';
                 for (let i = 0; i < rows; i++) {
                     const rowElement = document.createElement('div');
                     rowElement.className = 'grid-row';
-
+                    
                     for (let j = 0; j < cols; j++) {
                         const cell = document.createElement('div');
                         cell.className = 'grid-cell';
                         cell.dataset.row = i;
                         cell.dataset.col = j;
-
+                        
                         cell.addEventListener('click', () => {
                             placeFruit(i, j);
                         });
-
+                        
                         rowElement.appendChild(cell);
                     }
-
+                    
                     grid.appendChild(rowElement);
                 }
             }
-
+            
             // 放置水果
             function placeFruit(row, col) {
                 gridData[row][col] = selectedColor;
                 updateGridDisplay();
             }
-
+            
             // 更新网格显示
             function updateGridDisplay() {
                 const cells = document.querySelectorAll('.grid-cell');
                 cells.forEach(cell => {
                     const row = parseInt(cell.dataset.row);
                     const col = parseInt(cell.dataset.col);
-
+                    
                     cell.textContent = '';
-
+                    
                     if (gridData[row][col] === 'red') {
                         cell.textContent = '🔴';
                     } else if (gridData[row][col] === 'white') {
@@ -121,73 +122,104 @@
                     }
                 });
             }
-
+            
             // 生成谱面文本
             function generateOutput() {
                 const fontMode = document.getElementById('font-select').value;
-                let result = '';
-
+                
+                // 计算每行的左侧空格数
+                const rowSpaces = [];
                 for (let i = 0; i < rows; i++) {
-                    let line = '';
-                    let hasFruit = false;
-
+                    let firstFruitIndex = -1;
                     for (let j = 0; j < cols; j++) {
-                        if (gridData[i][j] === 'red') {
-                            line += '🔴';
-                            hasFruit = true;
-                            // 根据字体模式添加额外空格
-                            if (fontMode === 'courier') {
-                                line += ' '; // Courier New模式下加1个空格
-                            } else if (fontMode === 'yahei') {
-                                line += '   '; // Microsoft YaHei模式下加3个空格
-                            }
-                        } else if (gridData[i][j] === 'white') {
-                            line += '⚪';
-                            hasFruit = true;
-                            // 根据字体模式添加额外空格
-                            if (fontMode === 'courier') {
-                                line += ' '; // Courier New模式下加1个空格
-                            } else if (fontMode === 'yahei') {
-                                line += '   '; // Microsoft YaHei模式下加3个空格
-                            }
-                        } else {
-                            // 根据字体模式添加不同数量的空格
-                            if (fontMode === 'courier') {
-                                line += '  '; // Courier New模式下用2个空格
-                            } else if (fontMode === 'yahei') {
-                                line += '    '; // Microsoft YaHei模式下用4个空格
-                            }
+                        if (gridData[i][j] !== ' ') {
+                            firstFruitIndex = j;
+                            break;
                         }
                     }
-
-                    // 移除行尾的空格
-                    if (hasFruit) {
-                        if (fontMode === 'courier') {
-                            line = line.replace(/\s+$/, '');
-                        } else if (fontMode === 'yahei') {
-                            // 对于Microsoft YaHei模式，需要特殊处理
-                            line = line.replace(/\s+$/, '');
-                        }
-                    } else {
-                        line = '';
-                    }
-
-                    result += line + '\n';
+                    rowSpaces.push(firstFruitIndex);
                 }
-
-                output.textContent = result;
+                
+                // 找到最小的左侧空格数（忽略没有水果的行）
+                let minSpaces = Infinity;
+                for (let i = 0; i < rows; i++) {
+                    if (rowSpaces[i] !== -1 && rowSpaces[i] < minSpaces) {
+                        minSpaces = rowSpaces[i];
+                    }
+                }
+                
+                // 如果没有水果，设置minSpaces为0
+                if (minSpaces === Infinity) minSpaces = 0;
+                
+                // 找到第一个有水果的行
+                let firstFruitRow = -1;
+                for (let i = 0; i < rows; i++) {
+                    if (rowSpaces[i] !== -1) {
+                        firstFruitRow = i;
+                        break;
+                    }
+                }
+                
+                // 生成输出
+                let result = '';
+                if (firstFruitRow !== -1) {
+                    for (let i = firstFruitRow; i < rows; i++) {
+                        let line = '';
+                        
+                        // 跳过完全空的行
+                        if (rowSpaces[i] === -1) continue;
+                        
+                        for (let j = minSpaces; j < cols; j++) {
+                            if (gridData[i][j] === 'red') {
+                                line += '🔴';
+                                // 根据字体模式添加额外空格
+                                if (fontMode === 'courier') {
+                                    line += ' '; // Courier New模式下加1个空格
+                                } else if (fontMode === 'yahei') {
+                                    line += '   '; // Microsoft YaHei模式下加3个空格
+                                }
+                            } else if (gridData[i][j] === 'white') {
+                                line += '⚪';
+                                // 根据字体模式添加额外空格
+                                if (fontMode === 'courier') {
+                                    line += ' '; // Courier New模式下加1个空格
+                                } else if (fontMode === 'yahei') {
+                                    line += '   '; // Microsoft YaHei模式下加3个空格
+                                }
+                            } else {
+                                // 根据字体模式添加不同数量的空格
+                                if (fontMode === 'courier') {
+                                    line += '  '; // Courier New模式下用2个空格
+                                } else if (fontMode === 'yahei') {
+                                    line += '    '; // Microsoft YaHei模式下用4个空格
+                                }
+                            }
+                        }
+                        
+                        // 移除行尾的空格
+                        line = line.replace(/\s+$/, '');
+                        result += line + '\n';
+                    }
+                }
+                
+                output.textContent = result || '谱面为空，请添加水果...';
             }
-
+            
             // 复制文本到剪贴板
             function copyToClipboard() {
                 const text = output.textContent;
+                if (text === '谱面为空，请添加水果...') {
+                    alert('请先生成有效的谱面！');
+                    return;
+                }
+                
                 navigator.clipboard.writeText(text).then(() => {
                     alert('谱面已复制到剪贴板！');
                 }).catch(err => {
                     console.error('无法复制文本: ', err);
                 });
             }
-
+            
             // 重置网格
             function resetGrid() {
                 if (confirm('确定要重置谱面吗？')) {
@@ -196,7 +228,7 @@
                     output.textContent = '谱面将在这里生成...';
                 }
             }
-
+            
             // 事件监听
             colorButtons.forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -205,15 +237,14 @@
                     selectedColor = btn.dataset.color;
                 });
             });
-
+            
             generateBtn.addEventListener('click', generateOutput);
             copyBtn.addEventListener('click', copyToClipboard);
             resetBtn.addEventListener('click', resetGrid);
-
+            
             // 初始化
             initializeGrid();
         });
     </script>
 </body>
-
 </html>

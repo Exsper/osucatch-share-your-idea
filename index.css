@@ -49,6 +49,8 @@ h1 {
     padding: 15px;
     background-color: #45455c;
     border-radius: 8px;
+    flex-wrap: wrap;
+    gap: 15px;
 }
 
 .color-selector {
@@ -74,6 +76,14 @@ h1 {
     transform: scale(1.1);
 }
 
+.red {
+    background-color: rgba(255, 0, 0, 0.3);
+}
+
+.white {
+    background-color: rgba(255, 255, 255, 0.3);
+}
+
 .font-selector {
     display: flex;
     align-items: center;
@@ -86,14 +96,6 @@ h1 {
     background-color: #45455c;
     color: white;
     border: 1px solid #6e45e2;
-}
-
-.red {
-    background-color: rgba(255, 0, 0, 0.3);
-}
-
-.white {
-    background-color: rgba(255, 255, 255, 0.3);
 }
 
 .action-buttons {
@@ -127,13 +129,12 @@ button:hover {
 .grid {
     display: flex;
     flex-direction: column;
-    gap: 4px;
     min-width: 600px;
 }
 
 .grid-row {
     display: flex;
-    height: 30px;
+    height: 24px;
     background-color: #45455c;
     border-radius: 4px;
     transition: background-color 0.2s;
