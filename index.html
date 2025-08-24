@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSU! Catch 谱面绘制工具</title>
+    <link href="./index.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>OSU! Catch 谱面绘制工具</h1>
+            <p class="description">创建并分享你的osu!catch谱面截图</p>
+        </header>
+        
+        <div class="tool-container">
+            <div class="controls">
+                <div class="color-selector">
+                    <div class="color-btn red selected" data-color="red">🔴</div>
+                    <div class="color-btn white" data-color="white">⚪</div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button id="generate-btn">生成谱面</button>
+                    <button id="copy-btn">复制文本</button>
+                    <button id="reset-btn">重置</button>
+                </div>
+            </div>
+            
+            <div class="grid-container">
+                <div class="grid" id="grid">
+                    <!-- 网格将通过JavaScript生成 -->
+                </div>
+            </div>
+            
+            <div class="output-container">
+                <h3 class="output-title">谱面输出</h3>
+                <div class="output" id="output">谱面将在这里生成...</div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>使用说明</h3>
+            <ul>
+                <li>选择上方的🔴(红果)或⚪(白果)</li>
+                <li>点击网格中的任意位置放置水果</li>
+                <li>点击"生成谱面"按钮生成文本格式的谱面</li>
+                <li>点击"复制文本"按钮复制生成的谱面</li>
+                <li>点击"重置"按钮清除当前谱面</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const grid = document.getElementById('grid');
+            const output = document.getElementById('output');
+            const generateBtn = document.getElementById('generate-btn');
+            const copyBtn = document.getElementById('copy-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const colorButtons = document.querySelectorAll('.color-btn');
+            
+            const rows = 15;
+            const cols = 40;
+            let selectedColor = 'red';
+            let gridData = Array(rows).fill().map(() => Array(cols).fill(' '));
+            
+            // 初始化网格
+            function initializeGrid() {
+                grid.innerHTML = '';
+                for (let i = 0; i < rows; i++) {
+                    const rowElement = document.createElement('div');
+                    rowElement.className = 'grid-row';
+                    
+                    for (let j = 0; j < cols; j++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'grid-cell';
+                        cell.dataset.row = i;
+                        cell.dataset.col = j;
+                        
+                        cell.addEventListener('click', () => {
+                            placeFruit(i, j);
+                        });
+                        
+                        rowElement.appendChild(cell);
+                    }
+                    
+                    grid.appendChild(rowElement);
+                }
+            }
+            
+            // 放置水果
+            function placeFruit(row, col) {
+                gridData[row][col] = selectedColor;
+                updateGridDisplay();
+            }
+            
+            // 更新网格显示
+            function updateGridDisplay() {
+                const cells = document.querySelectorAll('.grid-cell');
+                cells.forEach(cell => {
+                    const row = parseInt(cell.dataset.row);
+                    const col = parseInt(cell.dataset.col);
+                    
+                    cell.textContent = '';
+                    
+                    if (gridData[row][col] === 'red') {
+                        cell.textContent = '🔴';
+                    } else if (gridData[row][col] === 'white') {
+                        cell.textContent = '⚪';
+                    }
+                });
+            }
+            
+            // 生成谱面文本
+            function generateOutput() {
+                let result = '';
+                
+                for (let i = 0; i < rows; i++) {
+                    let line = '';
+                    let hasFruit = false;
+                    
+                    for (let j = 0; j < cols; j++) {
+                        if (gridData[i][j] === 'red') {
+                            line += '🔴';
+                            hasFruit = true;
+                        } else if (gridData[i][j] === 'white') {
+                            line += '⚪';
+                            hasFruit = true;
+                        } else {
+                            line += ' ';
+                        }
+                    }
+                    
+                    // 移除行尾的空格
+                    if (hasFruit) {
+                        line = line.replace(/\s+$/, '');
+                    }
+                    
+                    result += line + '\n';
+                }
+                
+                output.textContent = result;
+            }
+            
+            // 复制文本到剪贴板
+            function copyToClipboard() {
+                const text = output.textContent;
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('谱面已复制到剪贴板！');
+                }).catch(err => {
+                    console.error('无法复制文本: ', err);
+                });
+            }
+            
+            // 重置网格
+            function resetGrid() {
+                if (confirm('确定要重置谱面吗？')) {
+                    gridData = Array(rows).fill().map(() => Array(cols).fill(' '));
+                    updateGridDisplay();
+                    output.textContent = '谱面将在这里生成...';
+                }
+            }
+            
+            // 事件监听
+            colorButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    colorButtons.forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    selectedColor = btn.dataset.color;
+                });
+            });
+            
+            generateBtn.addEventListener('click', generateOutput);
+            copyBtn.addEventListener('click', copyToClipboard);
+            resetBtn.addEventListener('click', resetGrid);
+            
+            // 初始化
+            initializeGrid();
+        });
+    </script>
+</body>
+</html>
