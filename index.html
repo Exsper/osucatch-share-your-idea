@@ -22,6 +22,17 @@
                     <div class="color-btn white" data-color="white">⚪</div>
                 </div>
 
+                <div class="custom-chars">
+                    <div class="char-input">
+                        <label for="red-char">红果字符: </label>
+                        <input type="text" id="red-char" value="🔴" maxlength="2">
+                    </div>
+                    <div class="char-input">
+                        <label for="white-char">白果字符: </label>
+                        <input type="text" id="white-char" value="⚪" maxlength="2">
+                    </div>
+                </div>
+
                 <div class="font-selector">
                     <label for="font-select">字体模式: </label>
                     <select id="font-select">
@@ -54,6 +65,7 @@
             <ul>
                 <li>选择上方的🔴(红果)或⚪(白果)</li>
                 <li>点击网格中的任意位置放置水果（再次点击则取消放置）</li>
+                <li>可以在文本框中自定义红果和白果的显示字符（建议使用emoji）</li>
                 <li>选择字体模式以适应不同显示环境</li>
                 <li>点击"生成谱面"按钮生成文本格式的谱面</li>
                 <li>点击"复制文本"按钮复制生成的谱面</li>
@@ -114,6 +126,9 @@
 
             // 更新网格显示
             function updateGridDisplay() {
+                const redChar = document.getElementById('red-char').value || '🔴';
+                const whiteChar = document.getElementById('white-char').value || '⚪';
+
                 const cells = document.querySelectorAll('.grid-cell');
                 cells.forEach(cell => {
                     const row = parseInt(cell.dataset.row);
@@ -122,9 +137,9 @@
                     cell.textContent = '';
 
                     if (gridData[row][col] === 'red') {
-                        cell.textContent = '🔴';
+                        cell.textContent = redChar;
                     } else if (gridData[row][col] === 'white') {
-                        cell.textContent = '⚪';
+                        cell.textContent = whiteChar;
                     }
                 });
             }
@@ -132,6 +147,8 @@
             // 生成谱面文本
             function generateOutput() {
                 const fontMode = document.getElementById('font-select').value;
+                const redChar = document.getElementById('red-char').value || '🔴';
+                const whiteChar = document.getElementById('white-char').value || '⚪';
 
                 // 计算每行的左侧空格数
                 const rowSpaces = [];
@@ -177,7 +194,7 @@
 
                         for (let j = minSpaces; j < cols; j++) {
                             if (gridData[i][j] === 'red') {
-                                line += '🔴';
+                                line += redChar;
                                 // 根据字体模式添加额外空格
                                 if (fontMode === 'courier') {
                                     line += ' '; // Courier New模式下加1个空格
@@ -185,7 +202,7 @@
                                     line += '   '; // Microsoft YaHei模式下加3个空格
                                 }
                             } else if (gridData[i][j] === 'white') {
-                                line += '⚪';
+                                line += whiteChar;
                                 // 根据字体模式添加额外空格
                                 if (fontMode === 'courier') {
                                     line += ' '; // Courier New模式下加1个空格
@@ -210,6 +227,10 @@
 
                 output.textContent = result || '谱面为空，请添加水果...';
             }
+
+            // 输入框事件监听
+            document.getElementById('red-char').addEventListener('input', updateGridDisplay);
+            document.getElementById('white-char').addEventListener('input', updateGridDisplay);
 
             // 复制文本到剪贴板
             function copyToClipboard() {
