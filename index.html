@@ -183,14 +183,23 @@
                     }
                 }
 
+                // 找到最后一行
+                let lastFruitRow = 0;
+                for (let i = rows - 1; i >= 0; i--) {
+                    if (rowSpaces[i] !== -1) {
+                        lastFruitRow = i;
+                        break;
+                    }
+                }
+
                 // 生成输出
                 let result = '';
                 if (firstFruitRow !== -1) {
-                    for (let i = firstFruitRow; i < rows; i++) {
+                    for (let i = firstFruitRow; i <= lastFruitRow; i++) {
                         let line = '';
 
                         // 跳过完全空的行
-                        if (rowSpaces[i] === -1) continue;
+                        // if (rowSpaces[i] === -1) continue;
 
                         for (let j = minSpaces; j < cols; j++) {
                             if (gridData[i][j] === 'red') {
