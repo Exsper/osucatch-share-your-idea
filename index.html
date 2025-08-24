@@ -1,44 +1,54 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OSU! Catch 谱面绘制工具</title>
     <link href="./index.css" rel="stylesheet">
 </head>
+
 <body>
     <div class="container">
         <header>
             <h1>OSU! Catch 谱面绘制工具</h1>
             <p class="description">创建并分享你的osu!catch谱面截图</p>
         </header>
-        
+
         <div class="tool-container">
             <div class="controls">
                 <div class="color-selector">
                     <div class="color-btn red selected" data-color="red">🔴</div>
                     <div class="color-btn white" data-color="white">⚪</div>
                 </div>
-                
+
                 <div class="action-buttons">
                     <button id="generate-btn">生成谱面</button>
                     <button id="copy-btn">复制文本</button>
                     <button id="reset-btn">重置</button>
                 </div>
+
+                <div class="font-selector">
+                    <label for="font-select">字体模式: </label>
+                    <select id="font-select">
+                        <option value="courier">Courier New (1🔴=2空格)</option>
+                        <option value="yahei">Microsoft YaHei (1🔴=4空格)</option>
+                    </select>
+                </div>
             </div>
-            
+
             <div class="grid-container">
                 <div class="grid" id="grid">
                     <!-- 网格将通过JavaScript生成 -->
                 </div>
             </div>
-            
+
             <div class="output-container">
                 <h3 class="output-title">谱面输出</h3>
                 <div class="output" id="output">谱面将在这里生成...</div>
             </div>
         </div>
-        
+
         <div class="instructions">
             <h3>使用说明</h3>
             <ul>
@@ -52,58 +62,58 @@
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             const grid = document.getElementById('grid');
             const output = document.getElementById('output');
             const generateBtn = document.getElementById('generate-btn');
             const copyBtn = document.getElementById('copy-btn');
             const resetBtn = document.getElementById('reset-btn');
             const colorButtons = document.querySelectorAll('.color-btn');
-            
+
             const rows = 15;
             const cols = 40;
             let selectedColor = 'red';
             let gridData = Array(rows).fill().map(() => Array(cols).fill(' '));
-            
+
             // 初始化网格
             function initializeGrid() {
                 grid.innerHTML = '';
                 for (let i = 0; i < rows; i++) {
                     const rowElement = document.createElement('div');
                     rowElement.className = 'grid-row';
-                    
+
                     for (let j = 0; j < cols; j++) {
                         const cell = document.createElement('div');
                         cell.className = 'grid-cell';
                         cell.dataset.row = i;
                         cell.dataset.col = j;
-                        
+
                         cell.addEventListener('click', () => {
                             placeFruit(i, j);
                         });
-                        
+
                         rowElement.appendChild(cell);
                     }
-                    
+
                     grid.appendChild(rowElement);
                 }
             }
-            
+
             // 放置水果
             function placeFruit(row, col) {
                 gridData[row][col] = selectedColor;
                 updateGridDisplay();
             }
-            
+
             // 更新网格显示
             function updateGridDisplay() {
                 const cells = document.querySelectorAll('.grid-cell');
                 cells.forEach(cell => {
                     const row = parseInt(cell.dataset.row);
                     const col = parseInt(cell.dataset.col);
-                    
+
                     cell.textContent = '';
-                    
+
                     if (gridData[row][col] === 'red') {
                         cell.textContent = '🔴';
                     } else if (gridData[row][col] === 'white') {
@@ -111,38 +121,63 @@
                     }
                 });
             }
-            
+
             // 生成谱面文本
             function generateOutput() {
+                const fontMode = document.getElementById('font-select').value;
                 let result = '';
-                
+
                 for (let i = 0; i < rows; i++) {
                     let line = '';
                     let hasFruit = false;
-                    
+
                     for (let j = 0; j < cols; j++) {
                         if (gridData[i][j] === 'red') {
                             line += '🔴';
                             hasFruit = true;
+                            // 根据字体模式添加额外空格
+                            if (fontMode === 'courier') {
+                                line += ' '; // Courier New模式下加1个空格
+                            } else if (fontMode === 'yahei') {
+                                line += '   '; // Microsoft YaHei模式下加3个空格
+                            }
                         } else if (gridData[i][j] === 'white') {
                             line += '⚪';
                             hasFruit = true;
+                            // 根据字体模式添加额外空格
+                            if (fontMode === 'courier') {
+                                line += ' '; // Courier New模式下加1个空格
+                            } else if (fontMode === 'yahei') {
+                                line += '   '; // Microsoft YaHei模式下加3个空格
+                            }
                         } else {
-                            line += ' ';
+                            // 根据字体模式添加不同数量的空格
+                            if (fontMode === 'courier') {
+                                line += '  '; // Courier New模式下用2个空格
+                            } else if (fontMode === 'yahei') {
+                                line += '    '; // Microsoft YaHei模式下用4个空格
+                            }
                         }
                     }
-                    
+
                     // 移除行尾的空格
                     if (hasFruit) {
-                        line = line.replace(/\s+$/, '');
+                        if (fontMode === 'courier') {
+                            line = line.replace(/\s+$/, '');
+                        } else if (fontMode === 'yahei') {
+                            // 对于Microsoft YaHei模式，需要特殊处理
+                            line = line.replace(/\s+$/, '');
+                        }
+                    } else {
+                        line = '';
                     }
-                    
+
                     result += line + '\n';
                 }
-                
+
                 output.textContent = result;
             }
-            
+
             // 复制文本到剪贴板
             function copyToClipboard() {
                 const text = output.textContent;
@@ -152,7 +187,7 @@
                     console.error('无法复制文本: ', err);
                 });
             }
-            
+
             // 重置网格
             function resetGrid() {
                 if (confirm('确定要重置谱面吗？')) {
@@ -161,7 +196,7 @@
                     output.textContent = '谱面将在这里生成...';
                 }
             }
-            
+
             // 事件监听
             colorButtons.forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -170,14 +205,15 @@
                     selectedColor = btn.dataset.color;
                 });
             });
-            
+
             generateBtn.addEventListener('click', generateOutput);
             copyBtn.addEventListener('click', copyToClipboard);
             resetBtn.addEventListener('click', resetGrid);
-            
+
             // 初始化
             initializeGrid();
         });
     </script>
 </body>
+
 </html>
